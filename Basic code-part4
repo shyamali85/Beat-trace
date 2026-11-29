@@ -1,0 +1,30 @@
+def update_display(self):
+        self.oled.fill(0)
+        self.oled.text("Measuring...", 0, 0)
+        self.oled.text(f"HR: {self.bpm} BPM", 0, 20)
+        self.oled.text("Press SW1 to Stop", 0, 50)
+        self.oled.show()
+
+    def run(self):
+        self.show_start_screen()
+        
+        while True:
+            if self.sw1.value() == 0:
+                self.measuring = not self.measuring
+                if self.measuring:
+                    self.oled.fill(0)
+                    self.oled.text("Calibrating...", 0, 24)
+                    self.oled.show()
+                    self.calibrate_sensor() 
+                    self.bpm = 0
+                else:
+                    self.show_start_screen()
+                time.sleep_ms(300)
+                
+            if self.measuring:
+                self.process_data()
+                self.update_display()
+
+if _name_ == "_main_":
+    monitor = HeartRateMonitor()
+    monitor.run()
