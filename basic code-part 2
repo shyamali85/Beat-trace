@@ -1,0 +1,23 @@
+def _adc_callback(self, timer):
+        try:
+            self.samples_fifo.put(self.adc.read_u16())
+        except:
+            pass
+
+    def show_start_screen(self):
+        self.oled.fill(0)
+        self.oled.text("Heart Rate Monitor", 5, 10)
+        self.oled.text("Press SW1 to Start", 5, 30)
+        self.oled.show()
+
+    def calibrate_sensor(self):
+        while self.samples_fifo.has_data():
+            self.samples_fifo.get()
+            
+        init_samples = []
+        while len(init_samples) < 250:
+            if self.samples_fifo.has_data():
+                init_samples.append(self.samples_fifo.get())
+                
+        self.prev_sample = init_samples[-1]
+        self.last_peak_time = 0
