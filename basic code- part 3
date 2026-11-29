@@ -1,0 +1,19 @@
+def process_data(self):
+        if self.samples_fifo.has_data():
+            val = self.samples_fifo.get()
+            
+            slope = val - self.prev_sample
+            
+            if slope < 0 and self.prev_sample > 30000:
+                current_time = time.ticks_ms()
+                
+                if self.last_peak_time != 0:
+                    time_diff = time.ticks_diff(current_time, self.last_peak_time)
+                    if 300 < time_diff < 2000:
+                        self.bpm = int(60000 / time_diff)
+                        self.led.value(1)
+                        time.sleep_ms(50)
+                        self.led.value(0)
+                self.last_peak_time = current_time
+                
+            self.prev_sample = val
